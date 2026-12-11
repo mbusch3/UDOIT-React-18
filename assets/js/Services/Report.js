@@ -366,10 +366,14 @@ export function analyzeReport(report) {
   let activeIssues = [];
   let ignoredIssues = [];
   let scanCounts = {
-    errors: 0,
-    potentials: 0,
-    suggestions: 0,
+    issues: 0,
+    issuesFixed: 0,
+    issuesReviewed: 0,
+    potentialIssues: 0,
+    potentialIssuesFixed: 0,
+    potentialIssuesReviewed: 0,
     files: 0,
+    reviewedFiles: 0,
   };
   let scanRules = {};
   let sessionIssues = {};
@@ -527,38 +531,43 @@ export function analyzeReport(report) {
 
     if (!issueIgnored) {
       activeIssues.push(issue);
-
-      if(issue.status === 0) {
-        if(issue.type === 'error') {
-          scanCounts.errors += 1
-        }
-        else if(issue.type === 'potential') {
-          scanCounts.potentials += 1
-        }
-        else if(issue.type === 'suggestion') {
-          scanCounts.suggestions += 1
-        }
-
-        if(!(issue.scanRuleId in scanRules)) {
-          scanRules[issue.scanRuleId] = 1
-        }
-        else {
-          scanRules[issue.scanRuleId] += 1
-        }
-      }
-      else {
-        tempContentResolved += 1
-      }
-
-      if (
-        !usedContentItems[issue.contentItemId] &&
-        report.contentItems[issue.contentItemId]
-      ) {
-        usedContentItems[issue.contentItemId] =
-          report.contentItems[issue.contentItemId];
-      }
     } else {
       ignoredIssues.push(issue);
+    }
+  });
+
+  activeIssues = groupListIssues(activeIssues, parsedDocuments);
+
+  activeIssues.forEach((issue) => {
+
+    let countType = (issue.type === 'error' ? 'issues' : 'potentialIssues');
+
+    if(issue.status === 0) {
+      if(!(issue.scanRuleId in scanRules)) {
+        scanRules[issue.scanRuleId] = 1
+      }
+      else {
+        scanRules[issue.scanRuleId] += 1
+      }
+    }
+    else {
+      tempContentResolved += 1
+
+      if (issue.status === 2) {
+        countType += 'Reviewed'
+      }
+      else {
+        countType += 'Fixed'
+      }
+    }
+    scanCounts[countType] += 1;
+
+    if (
+      !usedContentItems[issue.contentItemId] &&
+      report.contentItems[issue.contentItemId]
+    ) {
+      usedContentItems[issue.contentItemId] =
+        report.contentItems[issue.contentItemId];
     }
   });
 
@@ -582,10 +591,9 @@ export function analyzeReport(report) {
     }
   })
 
-  let tempFilesReviewed = 0;
   Object.values(report.files).forEach((file) => {
     if (file.reviewed) {
-      tempFilesReviewed += 1;
+      scanCounts.reviewedFiles += 1;
     } else {
       scanCounts.files += 1;
     }
@@ -611,11 +619,7 @@ export function analyzeReport(report) {
       }
     }
   })
-  scanCounts.resolved = tempContentResolved
 
-  
-  activeIssues = groupListIssues(activeIssues, parsedDocuments);
-  
   tempReport.issues = activeIssues
   tempReport.scanCounts = scanCounts
   tempReport.scanRules = scanRules
@@ -623,7 +627,7 @@ export function analyzeReport(report) {
   tempReport.contentItems = usedContentItems
   tempReport.sessionIssues = sessionIssues
   tempReport.sessionFiles = sessionFiles
-  tempReport.reviewedFiles = tempFilesReviewed
+  tempReport.reviewedFiles = scanCounts.reviewedFiles
   tempReport.contentHandled = tempContentResolved
   tempReport.ignoredIssues = ignoredIssues
 

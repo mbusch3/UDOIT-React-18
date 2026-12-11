@@ -161,8 +161,12 @@ export default function App(initialData) {
 
     api
       .setReportData(tempReport.id, {
-        issues: tempReport.scanCounts.errors,
-        potentialIssues: tempReport.scanCounts.potentials,
+        issues: tempReport.scanCounts.issues,
+        issuesFixed: tempReport.scanCounts.issuesFixed,
+        issuesReviewed: tempReport.scanCounts.issuesReviewed,
+        potentialIssues: tempReport.scanCounts.potentialIssues,
+        potentialIssuesFixed: tempReport.scanCounts.potentialIssuesFixed,
+        potentialIssuesReviewed: tempReport.scanCounts.potentialIssuesReviewed,
         unreviewedFiles: tempReport.scanCounts.files,
         reviewedFiles: tempReport.reviewedFiles,
         ignoredIssues: tempReport.ignoredIssues.map((issue) => issue.id),
