@@ -117,7 +117,11 @@ class ReportsController extends ApiController
             $data = json_decode($request->getContent(), true);
             $reportFields = [
                 'issues' => 'setIssues',
+                'issuesFixed' => 'setIssuesFixed',
+                'issuesReviewed' => 'setIssuesReviewed',
                 'potentialIssues' => 'setPotentialIssues',
+                'potentialIssuesFixed' => 'setPotentialIssuesFixed',
+                'potentialIssuesReviewed' => 'setPotentialIssuesReviewed',
                 'unreviewedFiles' => 'setUnreviewedFiles',
                 'reviewedFiles' => 'setReviewedFiles',
             ];
